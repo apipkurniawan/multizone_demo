@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 // Alamat zone remote; isi REMOTE_URL saat build untuk production.
-const remoteUrl = process.env.REMOTE_URL ?? "http://localhost:3003";
+const remoteUrl = process.env.REMOTE_PRODUK_URL ?? "http://localhost:3001";
 
 const nextConfig: NextConfig = {
   /* config options here */
