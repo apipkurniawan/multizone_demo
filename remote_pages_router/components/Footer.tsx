@@ -8,9 +8,9 @@ export default function Footer() {
         <a href="/dashboard" className="hover:underline">
           Dashboard
         </a>
-        <Link href="/produk" className="hover:underline">
+        <a href="/produk" className="hover:underline">
           Produk
-        </Link>
+        </a>
         <Link href="/laporan" className="hover:underline">
           Laporan
         </Link>
