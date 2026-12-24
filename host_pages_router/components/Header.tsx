@@ -1,4 +1,6 @@
-// Pakai <a>, bukan next/link, karena menu bisa mengarah ke zone lain.
+import Link from "next/link";
+
+// <Link> untuk halaman di zone ini, <a> untuk halaman di zone lain.
 export default function Header() {
   return (
     <header className="border-b border-black/10 dark:border-white/15">
@@ -6,9 +8,9 @@ export default function Header() {
         <a href="/produk" className="hover:underline">
           Produk
         </a>
-        <a href="/dashboard" className="hover:underline">
+        <Link href="/dashboard" className="hover:underline">
           Dashboard
-        </a>
+        </Link>
       </nav>
     </header>
   );

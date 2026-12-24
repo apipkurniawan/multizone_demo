@@ -1,3 +1,6 @@
+import Link from "next/link";
+
+// <Link> untuk halaman di zone ini, <a> untuk halaman di zone lain.
 export default function Footer() {
   return (
     <footer className="border-t border-black/10 dark:border-white/15">
@@ -5,9 +8,9 @@ export default function Footer() {
         <a href="/produk" className="hover:underline">
           Produk
         </a>
-        <a href="/dashboard" className="hover:underline">
+        <Link href="/dashboard" className="hover:underline">
           Dashboard
-        </a>
+        </Link>
       </nav>
     </footer>
   );
