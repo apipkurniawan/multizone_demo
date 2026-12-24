@@ -1,8 +1,5 @@
 import type { NextConfig } from "next";
-
-// Alamat zone remote; isi REMOTE_URL saat build untuk production.
-const remoteProdukUrl = process.env.REMOTE_PRODUK_URL ?? "http://localhost:3001";
-const remoteLaporanUrl = process.env.REMOTE_LAPORAN_URL ?? "http://localhost:3003";
+import { remoteLaporanUrl, remoteProdukUrl } from "./lib/zones";
 
 const securityHeaders = [
   // Halaman tidak boleh ditampilkan di dalam iframe (mencegah clickjacking).
