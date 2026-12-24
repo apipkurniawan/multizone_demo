@@ -1,12 +1,12 @@
 import { Suspense } from "react";
 import { io } from "next/cache";
-import { cookies } from "next/headers";
+import { headers } from "next/headers";
 import LoginRedirect from "@/components/LoginRedirect";
-import { SESSION_COOKIE, verifySession } from "@/lib/session";
+import { SESSION_HEADER, verifySession } from "@/lib/session";
 
 // Sesi dicek di sini, sebelum isi produk dirender.
 async function ProdukContent() {
-  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  const token = (await headers()).get(SESSION_HEADER);
   await io(); // Masa berlaku sesi harus dihitung per permintaan.
   const session = verifySession(token);
   if (!session) return <LoginRedirect />;

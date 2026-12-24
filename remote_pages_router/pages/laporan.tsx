@@ -1,5 +1,5 @@
 import type { GetServerSideProps, InferGetServerSidePropsType } from "next";
-import { SESSION_COOKIE, verifySession } from "@/lib/session";
+import { SESSION_HEADER, verifySession } from "@/lib/session";
 
 type Props = { allowed: false } | { allowed: true; username: string };
 
@@ -8,7 +8,8 @@ export const getServerSideProps: GetServerSideProps<Props> = async ({
   req,
   res,
 }) => {
-  const session = verifySession(req.cookies[SESSION_COOKIE]);
+  const token = req.headers[SESSION_HEADER];
+  const session = verifySession(Array.isArray(token) ? token[0] : token);
   if (!session) {
     return { redirect: { destination: "/login", permanent: false } };
   }

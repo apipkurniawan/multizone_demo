@@ -1,14 +1,17 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-export const SESSION_COOKIE = "session";
+// Token sesi dikirim host lewat header ini (host_app_router/proxy.ts), bukan lewat cookie.
+export const SESSION_HEADER = "x-zone-session";
 
 const ROLES = ["admin", "staf"] as const;
 type Role = (typeof ROLES)[number];
 
 type Session = { username: string; role: Role; expiresAt: number };
 
-// Remote hanya memeriksa cookie; yang membuatnya adalah host (host_app_router/lib/session.ts).
-export function verifySession(token: string | undefined): Session | null {
+// SESSION_SECRET di sini khusus untuk zone ini, jadi tidak bisa dipakai membuat sesi di zone lain.
+export function verifySession(
+  token: string | null | undefined,
+): Session | null {
   const secret = process.env.SESSION_SECRET;
   if (!secret) throw new Error("SESSION_SECRET belum diisi di .env");
 

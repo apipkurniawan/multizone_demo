@@ -2,7 +2,8 @@
 
 import { createHash, timingSafeEqual } from "node:crypto";
 import { redirect } from "next/navigation";
-import { createSession, deleteSession, type Role } from "@/lib/session";
+import { createSession, deleteSession } from "@/lib/session";
+import type { Role } from "@/lib/token";
 
 export type LoginState = { error: string } | undefined;
 
