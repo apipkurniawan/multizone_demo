@@ -3,7 +3,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   /* config options here */
   // Supaya JS/CSS zone ini tidak bentrok dengan milik host.
-  assetPrefix: "/produk-static",
+  assetPrefix: "/laporan-static",
   turbopack: {
     rules: {
       "*.css": {

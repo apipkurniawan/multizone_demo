@@ -11,6 +11,9 @@ export default function Footer() {
         <a href="/produk" className="hover:underline">
           Produk
         </a>
+         <a href="/laporan" className="hover:underline">
+          Laporan
+        </a>
       </nav>
     </footer>
   );

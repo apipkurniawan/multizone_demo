@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 // Alamat zone remote; isi REMOTE_URL saat build untuk production.
-const remoteUrl = process.env.REMOTE_PRODUK_URL ?? "http://localhost:3001";
+const remoteProdukUrl = process.env.REMOTE_PRODUK_URL ?? "http://localhost:3001";
+const remoteLaporanUrl = process.env.REMOTE_LAPORAN_URL ?? "http://localhost:3004";
 
 const nextConfig: NextConfig = {
   /* config options here */
@@ -17,12 +18,14 @@ const nextConfig: NextConfig = {
   },
   async rewrites() {
     return [
-      { source: "/produk", destination: `${remoteUrl}/produk` },
-      { source: "/produk/:path+", destination: `${remoteUrl}/produk/:path+` },
+      { source: "/produk", destination: `${remoteProdukUrl}/produk` },
+      { source: "/produk/:path+", destination: `${remoteProdukUrl}/produk/:path+` },
       {
         source: "/produk-static/:path+",
-        destination: `${remoteUrl}/produk-static/:path+`,
+        destination: `${remoteProdukUrl}/produk-static/:path+`,
       },
+      { source: "/laporan", destination: `${remoteLaporanUrl}/laporan` },
+      { source: "/laporan/:path+", destination: `${remoteLaporanUrl}/laporan/:path+` },
     ];
   },
 };
