@@ -19,9 +19,10 @@ async function isAlive(remoteUrl: string) {
 }
 
 export async function proxy(request: NextRequest) {
-  const remoteUrl = request.nextUrl.pathname.startsWith("/laporan")
-    ? remoteLaporanUrl
-    : remoteProdukUrl;
+  // Tiap remote punya secret sendiri, jadi satu yang bocor tidak membuka remote lain.
+  const { remoteUrl, secret } = request.nextUrl.pathname.startsWith("/laporan")
+    ? { remoteUrl: remoteLaporanUrl, secret: process.env.ZONE_SECRET_LAPORAN }
+    : { remoteUrl: remoteProdukUrl, secret: process.env.ZONE_SECRET_PRODUK };
 
   if (!(await isAlive(remoteUrl))) {
     console.error(`Remote tidak merespons: ${remoteUrl}`);
@@ -33,7 +34,7 @@ export async function proxy(request: NextRequest) {
 
   // Sisipkan secret supaya remote tahu permintaan ini datang dari host resmi.
   const headers = new Headers(request.headers);
-  headers.set("x-zone-secret", process.env.ZONE_SECRET ?? "");
+  headers.set("x-zone-secret", secret ?? "");
   return NextResponse.next({ request: { headers } });
 }
 
