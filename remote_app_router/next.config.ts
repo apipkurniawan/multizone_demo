@@ -17,6 +17,10 @@ const nextConfig: NextConfig = {
   assetPrefix: "/produk-static",
   cacheComponents: true,
   partialPrefetching: true,
+  experimental: {
+    // Mengaktifkan forbidden() untuk halaman 403.
+    authInterrupts: true,
+  },
   turbopack: {
     rules: {
       "*.css": {

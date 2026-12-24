@@ -4,7 +4,7 @@ import { NextResponse, type NextRequest } from "next/server";
 export function proxy(request: NextRequest) {
   const secret = process.env.ZONE_SECRET;
   if (!secret || request.headers.get("x-zone-secret") !== secret) {
-    return new NextResponse("Forbidden", { status: 403 });
+    return NextResponse.rewrite(new URL("/akses-ditolak", request.url));
   }
   return NextResponse.next();
 }

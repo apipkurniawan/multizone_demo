@@ -1,6 +1,4 @@
-import Link from "next/link";
-
-// <Link> untuk halaman di zone ini, <a> untuk halaman di zone lain.
+// Semua menu pakai <a>: data <Link> (/_next/data) tidak sampai ke zone ini kalau dibuka lewat host.
 export default function Footer() {
   return (
     <footer className="border-t border-black/10 dark:border-white/15">
@@ -11,9 +9,10 @@ export default function Footer() {
         <a href="/produk" className="hover:underline">
           Produk
         </a>
-        <Link href="/laporan" className="hover:underline">
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+        <a href="/laporan" className="hover:underline">
           Laporan
-        </Link>
+        </a>
       </nav>
     </footer>
   );
