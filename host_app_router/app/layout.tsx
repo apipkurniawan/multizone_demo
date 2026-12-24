@@ -27,7 +27,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <Header />
-        {children}
+        {/* Mengisi sisa layar walau isi halaman kosong sesaat, supaya footer tetap di bawah. */}
+        <div className="flex flex-1 flex-col">{children}</div>
         <Footer />
       </body>
     </html>
