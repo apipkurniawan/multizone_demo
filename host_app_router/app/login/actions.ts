@@ -2,9 +2,31 @@
 
 import { createHash, timingSafeEqual } from "node:crypto";
 import { redirect } from "next/navigation";
-import { createSession, deleteSession } from "@/lib/session";
+import { createSession, deleteSession, type Role } from "@/lib/session";
 
 export type LoginState = { error: string } | undefined;
+
+type Account = {
+  username: string | undefined;
+  password: string | undefined;
+  role: Role;
+};
+
+// Akun demo dari .env. Untuk aplikasi sungguhan, pakai database dan password yang di-hash.
+function getAccounts(): Account[] {
+  return [
+    {
+      username: process.env.DEMO_USERNAME,
+      password: process.env.DEMO_PASSWORD,
+      role: "admin",
+    },
+    {
+      username: process.env.DEMO_STAF_USERNAME,
+      password: process.env.DEMO_STAF_PASSWORD,
+      role: "staf",
+    },
+  ];
+}
 
 function isEqual(input: string, expected: string | undefined) {
   if (!expected) return false;
@@ -19,14 +41,16 @@ export async function login(
   const username = String(formData.get("username") ?? "");
   const password = String(formData.get("password") ?? "");
 
-  // Satu akun demo dari .env. Untuk aplikasi sungguhan, pakai database dan password yang di-hash.
-  const validUsername = isEqual(username, process.env.DEMO_USERNAME);
-  const validPassword = isEqual(password, process.env.DEMO_PASSWORD);
-  if (!validUsername || !validPassword) {
+  const account = getAccounts().find((account) => {
+    const validUsername = isEqual(username, account.username);
+    const validPassword = isEqual(password, account.password);
+    return validUsername && validPassword;
+  });
+  if (!account) {
     return { error: "Username atau password salah." };
   }
 
-  await createSession(username);
+  await createSession(username, account.role);
   redirect("/dashboard");
 }
 

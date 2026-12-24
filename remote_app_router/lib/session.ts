@@ -2,7 +2,10 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 
 export const SESSION_COOKIE = "session";
 
-type Session = { username: string; expiresAt: number };
+const ROLES = ["admin", "staf"] as const;
+type Role = (typeof ROLES)[number];
+
+type Session = { username: string; role: Role; expiresAt: number };
 
 // Remote hanya memeriksa cookie; yang membuatnya adalah host (host_app_router/lib/session.ts).
 export function verifySession(token: string | undefined): Session | null {
@@ -21,5 +24,7 @@ export function verifySession(token: string | undefined): Session | null {
   const session: Session = JSON.parse(
     Buffer.from(payload, "base64url").toString(),
   );
+  // Sesi tanpa role yang dikenal (misalnya dari versi lama) harus login ulang.
+  if (!ROLES.includes(session.role)) return null;
   return session.expiresAt > Date.now() ? session : null;
 }

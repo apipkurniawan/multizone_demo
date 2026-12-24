@@ -1,24 +1,40 @@
 import type { GetServerSideProps, InferGetServerSidePropsType } from "next";
 import { SESSION_COOKIE, verifySession } from "@/lib/session";
 
-// Sesi dicek di server setiap kali halaman dibuka.
-export const getServerSideProps: GetServerSideProps<{
-  username: string;
-}> = async ({ req }) => {
+type Props = { allowed: false } | { allowed: true; username: string };
+
+// Sesi dan role dicek di server setiap kali halaman dibuka. Laporan khusus admin.
+export const getServerSideProps: GetServerSideProps<Props> = async ({
+  req,
+  res,
+}) => {
   const session = verifySession(req.cookies[SESSION_COOKIE]);
   if (!session) {
     return { redirect: { destination: "/login", permanent: false } };
   }
-  return { props: { username: session.username } };
+  if (session.role !== "admin") {
+    res.statusCode = 403;
+    return { props: { allowed: false } };
+  }
+  return { props: { allowed: true, username: session.username } };
 };
 
-export default function LaporanPage({
-  username,
-}: InferGetServerSidePropsType<typeof getServerSideProps>) {
+export default function LaporanPage(
+  props: InferGetServerSidePropsType<typeof getServerSideProps>,
+) {
+  if (!props.allowed) {
+    return (
+      <main className="flex-1 px-6 py-10">
+        <h1 className="text-2xl font-semibold">Akses ditolak</h1>
+        <p className="mt-2">Laporan hanya bisa dibuka oleh admin.</p>
+      </main>
+    );
+  }
+
   return (
     <main className="flex-1 px-6 py-10">
       <h1 className="text-2xl font-semibold">Laporan</h1>
-      <p className="mt-2">Halo, {username}.</p>
+      <p className="mt-2">Halo, {props.username}.</p>
       <p className="mt-2">Halaman ini dari zone remote_pages_router.</p>
     </main>
   );

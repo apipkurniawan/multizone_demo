@@ -10,7 +10,7 @@ async function DashboardContent() {
 
   return (
     <>
-      <p className="mt-2">Halo, {session.username}.</p>
+      <p className="mt-2">Halo, {session.username} ({session.role}).</p>
       <p className="mt-2">Halaman ini dari zone host_app_router.</p>
       <form action={logout} className="mt-6">
         <button type="submit" className="underline">

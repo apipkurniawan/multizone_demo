@@ -5,7 +5,10 @@ import { cookies } from "next/headers";
 const COOKIE_NAME = "session";
 const MAX_AGE = 60 * 60 * 8; // 8 jam, dalam detik
 
-type Session = { username: string; expiresAt: number };
+const ROLES = ["admin", "staf"] as const;
+export type Role = (typeof ROLES)[number];
+
+type Session = { username: string; role: Role; expiresAt: number };
 
 function sign(payload: string) {
   const secret = process.env.SESSION_SECRET;
@@ -14,9 +17,10 @@ function sign(payload: string) {
 }
 
 // Isi cookie: <data base64url>.<tanda tangan>. Data bisa dibaca, tapi tidak bisa diubah.
-export async function createSession(username: string) {
+export async function createSession(username: string, role: Role) {
   const session: Session = {
     username,
+    role,
     expiresAt: Date.now() + MAX_AGE * 1000,
   };
   const payload = Buffer.from(JSON.stringify(session)).toString("base64url");
@@ -49,6 +53,8 @@ export async function getSession(): Promise<Session | null> {
     Buffer.from(payload, "base64url").toString(),
   );
   await io(); // Date.now() harus dihitung per permintaan, bukan saat prerender.
+  // Sesi tanpa role yang dikenal (misalnya dari versi lama) harus login ulang.
+  if (!ROLES.includes(session.role)) return null;
   return session.expiresAt > Date.now() ? session : null;
 }
 
