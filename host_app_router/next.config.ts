@@ -2,8 +2,7 @@ import type { NextConfig } from "next";
 import { remoteLaporanUrl, remoteProdukUrl } from "./lib/zones";
 
 const securityHeaders = [
-  // Halaman tidak boleh ditampilkan di dalam iframe (mencegah clickjacking).
-  { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+  // Content-Security-Policy dibuat di proxy.ts karena nonce-nya berubah tiap permintaan.
   // Browser tidak boleh menebak tipe file.
   // nosniff menjaga supaya file yang bukan script tidak dijalankan sebagai script.
   { key: "X-Content-Type-Options", value: "nosniff" },

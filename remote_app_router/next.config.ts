@@ -1,8 +1,7 @@
 import type { NextConfig } from "next";
 
 const securityHeaders = [
-  // Halaman tidak boleh ditampilkan di dalam iframe (mencegah clickjacking).
-  { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+  // Content-Security-Policy dibuat di proxy.ts karena nonce-nya berubah tiap permintaan.
   // Browser tidak boleh menebak tipe file.
   // nosniff menjaga supaya file yang bukan script tidak dijalankan sebagai script.
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -15,8 +14,6 @@ const nextConfig: NextConfig = {
   /* config options here */
   // Supaya JS/CSS zone ini tidak bentrok dengan milik host.
   assetPrefix: "/produk-static",
-  cacheComponents: true,
-  partialPrefetching: true,
   experimental: {
     // Mengaktifkan forbidden() untuk halaman 403.
     authInterrupts: true,

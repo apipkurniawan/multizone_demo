@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { createCsp } from "@/lib/csp";
 import { SESSION_COOKIE } from "@/lib/session";
 import { createToken, verifyToken } from "@/lib/token";
 import { remoteLaporanUrl, remoteProdukUrl } from "@/lib/zones";
@@ -23,17 +24,21 @@ async function isAlive(remoteUrl: string) {
 
 // Tiap remote punya secret sendiri, jadi satu yang bocor tidak membuka remote lain.
 function getRemote(pathname: string) {
-  return pathname.startsWith("/laporan")
-    ? {
-        remoteUrl: remoteLaporanUrl,
-        zoneSecret: process.env.ZONE_SECRET_LAPORAN,
-        sessionSecret: process.env.SESSION_SECRET_LAPORAN,
-      }
-    : {
-        remoteUrl: remoteProdukUrl,
-        zoneSecret: process.env.ZONE_SECRET_PRODUK,
-        sessionSecret: process.env.SESSION_SECRET_PRODUK,
-      };
+  if (/^\/produk(\/|$)/.test(pathname)) {
+    return {
+      url: remoteProdukUrl,
+      zoneSecret: process.env.ZONE_SECRET_PRODUK,
+      sessionSecret: process.env.SESSION_SECRET_PRODUK,
+    };
+  }
+  if (/^\/laporan(\/|$)/.test(pathname)) {
+    return {
+      url: remoteLaporanUrl,
+      zoneSecret: process.env.ZONE_SECRET_LAPORAN,
+      sessionSecret: process.env.SESSION_SECRET_LAPORAN,
+    };
+  }
+  return null;
 }
 
 // Ganti cookie sesi host dengan token berumur pendek yang hanya berlaku di remote tujuan.
@@ -65,25 +70,34 @@ function setZoneSession(
 }
 
 export async function proxy(request: NextRequest) {
-  const { remoteUrl, zoneSecret, sessionSecret } = getRemote(
-    request.nextUrl.pathname,
-  );
+  const headers = new Headers(request.headers);
+  const remote = getRemote(request.nextUrl.pathname);
 
-  if (!(await isAlive(remoteUrl))) {
-    console.error(`Remote tidak merespons: ${remoteUrl}`);
-    // Next.js mengabaikan status di rewrite, jadi halaman ini terkirim sebagai 200.
-    return NextResponse.rewrite(
-      new URL("/layanan-tidak-tersedia", request.url),
-    );
+  if (remote && (await isAlive(remote.url))) {
+    // Sisipkan secret supaya remote tahu permintaan ini datang dari host resmi.
+    // Content-Security-Policy untuk halaman ini dibuat oleh remote sendiri.
+    headers.set("x-zone-secret", remote.zoneSecret ?? "");
+    setZoneSession(request, headers, remote.sessionSecret);
+    return NextResponse.next({ request: { headers } });
   }
 
-  // Sisipkan secret supaya remote tahu permintaan ini datang dari host resmi.
-  const headers = new Headers(request.headers);
-  headers.set("x-zone-secret", zoneSecret ?? "");
-  setZoneSession(request, headers, sessionSecret);
-  return NextResponse.next({ request: { headers } });
+  // Next.js membaca nonce dari header permintaan ini, lalu memasangnya ke script miliknya.
+  const { nonce, csp } = createCsp();
+  headers.set("x-nonce", nonce);
+  headers.set("Content-Security-Policy", csp);
+
+  if (remote) console.error(`Remote tidak merespons: ${remote.url}`);
+  // Next.js mengabaikan status di rewrite, jadi halaman "tidak tersedia" terkirim sebagai 200.
+  const response = remote
+    ? NextResponse.rewrite(new URL("/layanan-tidak-tersedia", request.url), {
+        request: { headers },
+      })
+    : NextResponse.next({ request: { headers } });
+  response.headers.set("Content-Security-Policy", csp);
+  return response;
 }
 
 export const config = {
-  matcher: ["/produk/:path*", "/laporan/:path*"],
+  // Semua halaman, kecuali aset statis.
+  matcher: ["/((?!_next/|produk-static|laporan-static|favicon.ico).*)"],
 };
