@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE } from "@/lib/session";
 import { createToken, verifyToken } from "@/lib/token";
-import { remoteLaporanUrl, remoteProdukUrl } from "@/lib/zones";
+import { remoteLaporanUrl, remoteProdukUrl, remoteStokUrl } from "@/lib/zones";
 
 const TIMEOUT_MS = 2000;
 const ZONE_SESSION_MS = 60_000; // Cukup untuk satu permintaan.
@@ -23,17 +23,25 @@ async function isAlive(remoteUrl: string) {
 
 // Tiap remote punya secret sendiri, jadi satu yang bocor tidak membuka remote lain.
 function getRemote(pathname: string) {
-  return pathname.startsWith("/laporan")
-    ? {
-        remoteUrl: remoteLaporanUrl,
-        zoneSecret: process.env.ZONE_SECRET_LAPORAN,
-        sessionSecret: process.env.SESSION_SECRET_LAPORAN,
-      }
-    : {
-        remoteUrl: remoteProdukUrl,
-        zoneSecret: process.env.ZONE_SECRET_PRODUK,
-        sessionSecret: process.env.SESSION_SECRET_PRODUK,
-      };
+  if (pathname.startsWith("/laporan")) {
+    return {
+      remoteUrl: remoteLaporanUrl,
+      zoneSecret: process.env.ZONE_SECRET_LAPORAN,
+      sessionSecret: process.env.SESSION_SECRET_LAPORAN,
+    };
+  }
+  if (pathname.startsWith("/stok")) {
+    return {
+      remoteUrl: remoteStokUrl,
+      zoneSecret: process.env.ZONE_SECRET_STOK,
+      sessionSecret: process.env.SESSION_SECRET_STOK,
+    };
+  }
+  return {
+    remoteUrl: remoteProdukUrl,
+    zoneSecret: process.env.ZONE_SECRET_PRODUK,
+    sessionSecret: process.env.SESSION_SECRET_PRODUK,
+  };
 }
 
 // Ganti cookie sesi host dengan token berumur pendek yang hanya berlaku di remote tujuan.
@@ -85,5 +93,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/produk/:path*", "/laporan/:path*"],
+  matcher: ["/produk/:path*", "/laporan/:path*", "/stok/:path*"],
 };

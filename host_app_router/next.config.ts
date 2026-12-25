@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { remoteLaporanUrl, remoteProdukUrl } from "./lib/zones";
+import { remoteLaporanUrl, remoteProdukUrl, remoteStokUrl } from "./lib/zones";
 
 const securityHeaders = [
   // Halaman tidak boleh ditampilkan di dalam iframe (mencegah clickjacking).
@@ -38,6 +38,9 @@ const nextConfig: NextConfig = {
         source: "/laporan-static/:path+",
         destination: `${remoteLaporanUrl}/laporan-static/:path+`,
       },
+      // Zone Angular. JS/CSS-nya juga ada di bawah /stok, jadi tidak perlu alamat -static.
+      { source: "/stok", destination: `${remoteStokUrl}/stok` },
+      { source: "/stok/:path+", destination: `${remoteStokUrl}/stok/:path+` },
     ];
   },
   async headers() {

@@ -13,6 +13,9 @@ export default function Header() {
         <a href="/laporan" className="hover:underline">
           Laporan
         </a>
+        <a href="/stok" className="hover:underline">
+          Stok
+        </a>
       </nav>
     </header>
   );
