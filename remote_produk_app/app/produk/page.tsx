@@ -14,7 +14,7 @@ async function ProdukContent() {
   return (
     <>
       <p className="mt-2">Halo, {session.username}.</p>
-      <p className="mt-2">Halaman ini dari zone remote_app_router.</p>
+      <p className="mt-2">Halaman ini dari zone remote_produk_app.</p>
     </>
   );
 }
