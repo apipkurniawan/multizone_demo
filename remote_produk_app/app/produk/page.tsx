@@ -1,9 +1,7 @@
 import { Suspense } from "react";
-import { io } from "next/cache";
-import { headers } from "next/headers";
 import Link from "next/link";
 import LoginRedirect from "@/components/LoginRedirect";
-import { SESSION_HEADER, verifySession } from "@/lib/session";
+import { getSession } from "@/lib/session";
 import { getZoneHost } from "@/lib/zone-host";
 
 // Hanya host_app_router yang punya login, jadi sesi hanya dicek kalau dibuka dari sana.
@@ -12,9 +10,7 @@ async function ProdukContent() {
     return <ProdukInfo showLoginRequester />;
   }
 
-  const token = (await headers()).get(SESSION_HEADER);
-  await io(); // Masa berlaku sesi harus dihitung per permintaan.
-  const session = verifySession(token);
+  const session = await getSession();
   if (!session) return <LoginRedirect />;
 
   return (
