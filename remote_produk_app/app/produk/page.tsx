@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { io } from "next/cache";
 import { headers } from "next/headers";
+import Link from "next/link";
 import LoginRedirect from "@/components/LoginRedirect";
 import { SESSION_HEADER, verifySession } from "@/lib/session";
 
@@ -15,6 +16,14 @@ async function ProdukContent() {
     <>
       <p className="mt-2">Halo, {session.username}.</p>
       <p className="mt-2">Halaman ini dari zone remote_produk_app.</p>
+      <p className="mt-2 flex gap-4 flex-col">
+        <Link href="/produk/form" className="underline">
+          Buat permintaan produk
+        </Link>
+        <Link href="/produk/login-requester" className="underline">
+          Login as Requester
+        </Link>
+      </p>
     </>
   );
 }
