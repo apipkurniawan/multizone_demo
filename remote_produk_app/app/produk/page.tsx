@@ -4,9 +4,14 @@ import { headers } from "next/headers";
 import Link from "next/link";
 import LoginRedirect from "@/components/LoginRedirect";
 import { SESSION_HEADER, verifySession } from "@/lib/session";
+import { getZoneHost } from "@/lib/zone-host";
 
-// Sesi dicek di sini, sebelum isi produk dirender.
+// Hanya host_app_router yang punya login, jadi sesi hanya dicek kalau dibuka dari sana.
 async function ProdukContent() {
+  if ((await getZoneHost()) === "host_pages_router") {
+    return <ProdukInfo showLoginRequester />;
+  }
+
   const token = (await headers()).get(SESSION_HEADER);
   await io(); // Masa berlaku sesi harus dihitung per permintaan.
   const session = verifySession(token);
@@ -15,14 +20,24 @@ async function ProdukContent() {
   return (
     <>
       <p className="mt-2">Halo, {session.username}.</p>
+      <ProdukInfo />
+    </>
+  );
+}
+
+function ProdukInfo({ showLoginRequester = false }) {
+  return (
+    <>
       <p className="mt-2">Halaman ini dari zone remote_produk_app.</p>
       <p className="mt-2 flex gap-4 flex-col">
         <Link href="/produk/form" className="underline">
           Buat permintaan produk
         </Link>
-        <Link href="/produk/login-requester" className="underline">
-          Login as Requester
-        </Link>
+        {showLoginRequester && (
+          <Link href="/produk/login-requester" className="underline">
+            Login as Requester
+          </Link>
+        )}
       </p>
     </>
   );

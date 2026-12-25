@@ -1,9 +1,15 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { identifyHost, ZONE_SECRET_HEADER } from "@/lib/zone-host";
 
-// Hanya terima permintaan dari host yang membawa secret yang sama.
+// Hanya terima permintaan dari host yang membawa secret yang dikenal.
 export function proxy(request: NextRequest) {
-  const secret = process.env.ZONE_SECRET;
-  if (!secret || request.headers.get("x-zone-secret") !== secret) {
+  const host = identifyHost(request.headers.get(ZONE_SECRET_HEADER));
+  const isLoginRequester = request.nextUrl.pathname.startsWith(
+    "/produk/login-requester",
+  );
+
+  // Login requester hanya boleh dibuka dari host_pages_router.
+  if (!host || (isLoginRequester && host !== "host_pages_router")) {
     return NextResponse.rewrite(new URL("/akses-ditolak", request.url));
   }
   return NextResponse.next();

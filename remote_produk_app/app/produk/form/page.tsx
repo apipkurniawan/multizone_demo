@@ -1,10 +1,12 @@
 import { Suspense } from "react";
 import { getRequesterSession } from "@/lib/requester";
+import { getZoneHost } from "@/lib/zone-host";
 import { logoutRequester } from "../login-requester/actions";
 import RequestForm from "./RequestForm";
 
-// Hanya tampil kalau requester sedang login.
+// Hanya tampil kalau requester sedang login, dan login requester hanya ada di host_pages_router.
 async function RequesterInfo() {
+  if ((await getZoneHost()) !== "host_pages_router") return null;
   const session = await getRequesterSession();
   if (!session) return null;
 
