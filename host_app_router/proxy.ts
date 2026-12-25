@@ -1,7 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE } from "@/lib/session";
 import { createToken, verifyToken } from "@/lib/token";
-import { remoteLaporanUrl, remoteProdukUrl, remoteStokUrl } from "@/lib/zones";
+import {
+  remoteLaporanUrl,
+  remoteProdukUrl,
+  remotePromoUrl,
+  remoteStokUrl,
+} from "@/lib/zones";
 
 const TIMEOUT_MS = 2000;
 const ZONE_SESSION_MS = 60_000; // Cukup untuk satu permintaan.
@@ -35,6 +40,13 @@ function getRemote(pathname: string) {
       remoteUrl: remoteStokUrl,
       zoneSecret: process.env.ZONE_SECRET_STOK,
       sessionSecret: process.env.SESSION_SECRET_STOK,
+    };
+  }
+  if (pathname.startsWith("/promo")) {
+    return {
+      remoteUrl: remotePromoUrl,
+      zoneSecret: process.env.ZONE_SECRET_PROMO,
+      sessionSecret: process.env.SESSION_SECRET_PROMO,
     };
   }
   return {
@@ -93,5 +105,10 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/produk/:path*", "/laporan/:path*", "/stok/:path*"],
+  matcher: [
+    "/produk/:path*",
+    "/laporan/:path*",
+    "/stok/:path*",
+    "/promo/:path*",
+  ],
 };

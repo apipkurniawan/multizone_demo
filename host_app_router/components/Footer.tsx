@@ -17,6 +17,9 @@ export default function Footer() {
         <a href="/stok" className="hover:underline">
           Stok
         </a>
+        <a href="/promo" className="hover:underline">
+          Promo
+        </a>
       </nav>
     </footer>
   );

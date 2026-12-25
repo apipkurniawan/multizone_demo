@@ -33,6 +33,9 @@ async function MenuLinks() {
       <a href="/stok" className="hover:underline">
         Stok
       </a>
+      <a href="/promo" className="hover:underline">
+        Promo
+      </a>
     </>
   );
 }

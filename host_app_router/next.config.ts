@@ -1,5 +1,10 @@
 import type { NextConfig } from "next";
-import { remoteLaporanUrl, remoteProdukUrl, remoteStokUrl } from "./lib/zones";
+import {
+  remoteLaporanUrl,
+  remoteProdukUrl,
+  remotePromoUrl,
+  remoteStokUrl,
+} from "./lib/zones";
 
 const securityHeaders = [
   // Halaman tidak boleh ditampilkan di dalam iframe (mencegah clickjacking).
@@ -41,6 +46,10 @@ const nextConfig: NextConfig = {
       // Zone Angular. JS/CSS-nya juga ada di bawah /stok, jadi tidak perlu alamat -static.
       { source: "/stok", destination: `${remoteStokUrl}/stok` },
       { source: "/stok/:path+", destination: `${remoteStokUrl}/stok/:path+` },
+      // Zone Vue (Nuxt). Tujuannya /promo/ (pakai garis miring), karena server dev Nuxt
+      // mengalihkan /promo ke /promo/ dan host mengembalikannya, jadi redirect berputar.
+      { source: "/promo", destination: `${remotePromoUrl}/promo/` },
+      { source: "/promo/:path+", destination: `${remotePromoUrl}/promo/:path+` },
     ];
   },
   async headers() {

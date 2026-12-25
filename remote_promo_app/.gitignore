@@ -1,0 +1,16 @@
+# Hasil build
+.output
+.nuxt
+.nitro
+.cache
+dist
+
+# Dependency
+node_modules
+
+# Log dan sistem
+*.log
+.DS_Store
+
+# Secret
+.env*

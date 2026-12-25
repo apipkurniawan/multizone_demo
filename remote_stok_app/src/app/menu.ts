@@ -11,6 +11,7 @@ import { RouterLink } from '@angular/router';
     <a href="/produk" class="hover:underline">Produk</a>
     <a href="/laporan" class="hover:underline">Laporan</a>
     <a routerLink="/" class="hover:underline">Stok</a>
+    <a href="/promo" class="hover:underline">Promo</a>
   `,
 })
 export class Menu {}
