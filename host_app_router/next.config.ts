@@ -53,7 +53,16 @@ const nextConfig: NextConfig = {
     ];
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // Login dan logout berjalan lewat Server Action. Buang halaman yang sudah dimuat lebih awal,
+      // supaya halaman milik sesi lama tidak tampil lagi setelah user logout atau ganti akun.
+      {
+        source: "/:path*",
+        has: [{ type: "header", key: "next-action" }],
+        headers: [{ key: "Clear-Site-Data", value: '"prefetchCache"' }],
+      },
+    ];
   },
 };
 

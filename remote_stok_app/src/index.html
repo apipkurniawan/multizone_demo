@@ -6,6 +6,17 @@
     <base href="/stok/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <!-- Browser memuat halaman zone lain lebih awal saat kursor diarahkan ke link-nya. -->
+    <script type="speculationrules">
+      {
+        "prefetch": [
+          {
+            "where": { "href_matches": ["/dashboard", "/produk", "/laporan", "/promo"] },
+            "eagerness": "moderate"
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <app-root></app-root>

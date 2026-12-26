@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+/* Haluskan perpindahan antar zone. Harus ada di zone asal dan zone tujuan. */
+@view-transition {
+  navigation: auto;
+}
+
 /* Warna dan font sama dengan zone lain. */
 :root {
   --background: #ffffff;
